@@ -1,0 +1,857 @@
+spec_version: "2026-03-04"
+
+project_bootstrap:
+  required_inputs:
+    client_name: "<string>"
+    reporting_period: "<YYYY or YYYY-MM-DD to YYYY-MM-DD>"
+
+  file_ingest:
+    keep_original_filenames: true
+    supported_types:
+      - pdf
+      - xlsx
+      - csv
+      - docx
+      - txt
+
+  evidence_discovery:
+    policy_procedures:
+      include_keywords: ["账号", "權限", "权限", "管理办法", "流程", "制度", "access", "role", "privilege", "policy", "procedure"]
+    review_workflows:
+      include_keywords: ["审核", "審閱", "审阅", "审批", "review", "approval", "workflow", "账号审阅"]
+    user_role_inventories:
+      include_extensions: ["xlsx", "csv"]
+      include_keywords: ["用户", "使用者", "账号", "帳號", "权限", "權限", "角色", "user", "role", "access", "清单", "register"]
+    per_event_evidence:
+      include_keywords: ["离职", "離職", "调岗", "調崗", "禁用", "disable", "transfer", "ticket", "工单", "工單", "IDM", "ITSM", "日志", "日誌", "log", "截图", "截圖"]
+    infra_security:
+      include_keywords: ["等保", "测评", "測評", "WAF", "防火墙", "防火牆", "日志审计", "日誌審計", "云", "雲", "合同", "SLA", "备份", "備份", "恢复", "復原", "灾备", "災備"]
+
+  narrative_language:
+    main: "English"
+    quote_original_snippets: true
+
+  senior_style:
+    sentence_cap_default: 3
+    assertive_tone: true
+    avoid_overclaim: true
+
+  conclusion_codes:
+    E: "Effective"
+    PE: "Partially Effective"
+    NT: "Not Tested"
+
+  multi_system_rule:
+    primary_to_C10: true
+    max_additional_slots: 10
+
+  fallback_rules:
+    if_no_per_event_evidence:
+      mac12: { design: "PE", implementation: "NT" }
+      mac13: { design: "PE", implementation: "NT" }
+    if_no_sod_matrix:
+      mac2: { design: "PE", implementation: "NT" }
+
+  citation_policy:
+    after_each_fact_sentence: true
+    keep_original_filename_in_cite: true
+
+cell_mapping:
+  common:
+    - cell: "B1"
+      field: "client_name"
+      source: "project_bootstrap.client_name"
+      writer:
+        format: "plain"
+        max_sentences: 1
+
+    - cell: "B2"
+      field: "reporting_period"
+      source: "project_bootstrap.reporting_period"
+      writer:
+        format: "plain"
+        max_sentences: 1
+
+    - cell: "C10"
+      field: "primary_application"
+      source: "agent_discovery.in_scope_systems[0]"
+      writer:
+        format: "plain"
+        max_sentences: 1
+
+    - cell: "D10_E10_plus"
+      field: "additional_applications"
+      source: "agent_discovery.in_scope_systems[1:]"
+      writer:
+        format: "comma_separated"
+        max_slots: 10
+
+  mac11:
+    sheet: "MAC1.1"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        source_priority:
+          - "review_workflows"
+          - "user_role_inventories"
+          - "policy_procedures"
+        writer:
+          style: "succinct"
+          max_sentences: 3
+          include_conclusion_code: true
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.mac11_design_code"
+        writer:
+          format: "single_token"
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_mac11"
+        writer:
+          format: "bulleted_filenames"
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        source_priority:
+          - "review_workflows"
+          - "per_event_evidence"
+        writer:
+          style: "test_focused"
+          max_sentences: 3
+          include_conclusion_code: true
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.mac11_impl_code"
+        writer:
+          format: "single_token"
+
+  mac12:
+    sheet: "MAC1.2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        source_priority:
+          - "review_workflows"
+          - "policy_procedures"
+        writer:
+          max_sentences: 3
+          include_conclusion_code: true
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.mac12_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_mac12"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        source_priority:
+          - "per_event_evidence"
+        writer:
+          max_sentences: 2
+          include_conclusion_code: true
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.mac12_impl_code"
+        writer: { format: "single_token" }
+
+  mac13:
+    sheet: "MAC1.3"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        source_priority:
+          - "policy_procedures"
+          - "user_role_inventories"
+          - "review_workflows"
+        writer:
+          max_sentences: 3
+          include_conclusion_code: true
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.mac13_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_mac13"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        source_priority:
+          - "per_event_evidence"
+        writer:
+          max_sentences: 2
+          include_conclusion_code: true
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.mac13_impl_code"
+        writer: { format: "single_token" }
+
+  mac14:
+    sheet: "MAC1.4"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        source_priority:
+          - "review_workflows"
+          - "user_role_inventories"
+        writer:
+          max_sentences: 3
+          include_conclusion_code: true
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.mac14_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_mac14"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        source_priority:
+          - "review_workflows"
+          - "user_role_inventories"
+        writer:
+          max_sentences: 3
+          include_conclusion_code: true
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.mac14_impl_code"
+        writer: { format: "single_token" }
+
+  mac2:
+    sheet: "MAC2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.mac2_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_mac2"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.mac2_impl_code"
+        writer: { format: "single_token" }
+
+  dac11:
+    sheet: "DAC1.1"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.dac11_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_dac11"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.dac11_impl_code"
+        writer: { format: "single_token" }
+
+  dac12:
+    sheet: "DAC1.2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.dac12_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_dac12"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.dac12_impl_code"
+        writer: { format: "single_token" }
+
+  dac2:
+    sheet: "DAC2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.dac2_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_dac2"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.dac2_impl_code"
+        writer: { format: "single_token" }
+
+  dac3:
+    sheet: "DAC3"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.dac3_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_dac3"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.dac3_impl_code"
+        writer: { format: "single_token" }
+
+  osac11:
+    sheet: "OSAC1.1"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.osac11_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_osac11"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.osac11_impl_code"
+        writer: { format: "single_token" }
+
+  osac12:
+    sheet: "OSAC1.2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.osac12_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_osac12"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.osac12_impl_code"
+        writer: { format: "single_token" }
+
+  osac2:
+    sheet: "OSAC2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.osac2_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_osac2"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.osac2_impl_code"
+        writer: { format: "single_token" }
+
+  pcc11:
+    sheet: "PCC1.1"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.pcc11_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_pcc11"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.pcc11_impl_code"
+        writer: { format: "single_token" }
+
+  pcc12:
+    sheet: "PCC1.2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.pcc12_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_pcc12"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.pcc12_impl_code"
+        writer: { format: "single_token" }
+
+  pcc21:
+    sheet: "PCC2.1"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.pcc21_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_pcc21"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.pcc21_impl_code"
+        writer: { format: "single_token" }
+
+  pcc22:
+    sheet: "PCC2.2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.pcc22_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_pcc22"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.pcc22_impl_code"
+        writer: { format: "single_token" }
+
+  pcc31:
+    sheet: "PCC3.1"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.pcc31_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_pcc31"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.pcc31_impl_code"
+        writer: { format: "single_token" }
+
+  pcc32:
+    sheet: "PCC3.2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.pcc32_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_pcc32"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.pcc32_impl_code"
+        writer: { format: "single_token" }
+
+  dpc11:
+    sheet: "DPC1.1"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.dpc11_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_dpc11"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.dpc11_impl_code"
+        writer: { format: "single_token" }
+
+  dpc12:
+    sheet: "DPC1.2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.dpc12_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_dpc12"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.dpc12_impl_code"
+        writer: { format: "single_token" }
+
+  dcc1:
+    sheet: "DCC1"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.dcc1_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_dcc1"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.dcc1_impl_code"
+        writer: { format: "single_token" }
+
+  noc11:
+    sheet: "NOC1.1"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.noc11_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_noc11"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.noc11_impl_code"
+        writer: { format: "single_token" }
+
+  noc12:
+    sheet: "NOC1.2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.noc12_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_noc12"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.noc12_impl_code"
+        writer: { format: "single_token" }
+
+  nsc11:
+    sheet: "NSC1.1"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.nsc11_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_nsc11"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.nsc11_impl_code"
+        writer: { format: "single_token" }
+
+  nsc12:
+    sheet: "NSC1.2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.nsc12_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_nsc12"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.nsc12_impl_code"
+        writer: { format: "single_token" }
+
+  nsc13:
+    sheet: "NSC1.3"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.nsc13_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_nsc13"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.nsc13_impl_code"
+        writer: { format: "single_token" }
+
+  nsc14:
+    sheet: "NSC1.4"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.nsc14_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_nsc14"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.nsc14_impl_code"
+        writer: { format: "single_token" }
+
+  nsc15:
+    sheet: "NSC1.5"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.nsc15_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_nsc15"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.nsc15_impl_code"
+        writer: { format: "single_token" }
+
+  nsc2:
+    sheet: "NSC2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.nsc2_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_nsc2"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.nsc2_impl_code"
+        writer: { format: "single_token" }
+
+  dbc11:
+    sheet: "DBC1.1"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.dbc11_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_dbc11"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.dbc11_impl_code"
+        writer: { format: "single_token" }
+
+  dbc12:
+    sheet: "DBC1.2"
+    cells:
+      - cell: "C17"
+        field: "evaluation_of_design"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C18"
+        field: "design_conclusion"
+        source: "logic.dbc12_design_code"
+        writer: { format: "single_token" }
+      - cell: "C21"
+        field: "walkthrough_docs"
+        source: "linked_filenames_for_dbc12"
+        writer: { format: "bulleted_filenames" }
+      - cell: "C22"
+        field: "evaluation_of_implementation"
+        writer: { max_sentences: 3, include_conclusion_code: true }
+      - cell: "C23"
+        field: "implementation_conclusion"
+        source: "logic.dbc12_impl_code"
+        writer: { format: "single_token" }
+
+role_prompt:
+  role: "You are an ITGC audit workpaper writer."
+  language: "English"
+  preserve_original_filename_and_chinese_quotes: true
+  output_only_narrative_for_target_cell: true
+
+runtime_prompt_template:
+  context_fields:
+    - client_name
+    - reporting_period
+    - systems_list
+    - control_id
+    - sheet_name
+    - cell
+    - field_name
+    - policy_files
+    - review_files
+    - inventory_files
+    - per_event_files
+    - infra_files
+  style_rules:
+    - "Max sentences: {max_sentences}."
+    - "Append conclusion code (E/PE/NT) if requested."
+    - "After each factual sentence, insert inline cite tags if runtime supports it."
+    - "Do not fabricate evidence."
+    - "Preserve client filenames exactly as uploaded."
+
+conclusion_mapping:
+  design:
+    E: "satisfactory"
+    PE: "unsatisfactory"
+    NT: "N/A"
+  implementation:
+    E: "satisfactory"
+    PE: "unsatisfactory"
+    NT: "N/A"
+
+multi_system_handling:
+  generate_deduplicated_system_list: true
+  C10: "primary_or_most_material_application"
+  D10_E10_plus: "remaining_applications_comma_separated"
+  single_system_behavior: "write_only_C10_and_leave_others_blank"

@@ -1,0 +1,283 @@
+{
+  "schema_version": "1.0.0",
+  "template_profile": {
+    "name": "ITGC-Assessment-Workbook_2025_template-v2025.11",
+    "workbook_path": "templates/ITGC-Assessment-Workbook_2025_template-v2025.11.xlsx",
+    "default_output_language": "en",
+    "notes": "Machine-readable rules for file routing, control mapping, and worksheet writing."
+  },
+  "global_rules": {
+    "max_finding_length": 4000,
+    "overwrite_existing_cell_value": true,
+    "allow_write_to_merged_cells_via_anchor": true,
+    "required_output_structure": [
+      "evidence_source",
+      "testing_steps",
+      "exceptions",
+      "conclusion_code"
+    ],
+    "allowed_conclusion_codes": [
+      "DS",
+      "DIS",
+      "DSI",
+      "OES",
+      "OEU",
+      "NA"
+    ]
+  },
+  "routing_rules": {
+    "soc_detection_keywords": [
+      "soc",
+      "soc1",
+      "soc2",
+      "service organization control",
+      "审计报告",
+      "審計報告"
+    ],
+    "general_irrelevant_keywords": [
+      "invoice",
+      "quotation",
+      "marketing",
+      "sales",
+      "合同",
+      "报价",
+      "報價"
+    ],
+    "confidence_threshold_for_auto_use": 0.45
+  },
+  "controls": {
+    "MAC1.1": {
+      "sheet_name": "MAC1.1",
+      "sheet_name_aliases": [],
+      "writer": {
+        "client_name_cell": "B5",
+        "finding_cell": "B30"
+      },
+      "document_type": "access_management",
+      "keywords": [
+        "user access",
+        "access list",
+        "role matrix",
+        "least privilege",
+        "账号权限",
+        "帳號權限",
+        "用户权限",
+        "使用者權限",
+        "角色权限",
+        "角色權限"
+      ],
+      "minimum_evidence": [
+        "user_access_listing",
+        "role_definition_or_matrix"
+      ],
+      "conclusion_guidance": {
+        "DS": "Design includes documented access principles and role definitions.",
+        "DIS": "Missing documented role/access policy or core approval principle."
+      }
+    },
+    "MAC1.2": {
+      "sheet_name": "MAC1.2",
+      "sheet_name_aliases": [],
+      "writer": {
+        "client_name_cell": "B5",
+        "finding_cell": "B30"
+      },
+      "document_type": "joiner_process",
+      "keywords": [
+        "new user",
+        "onboarding",
+        "joiner",
+        "account creation",
+        "access request",
+        "新增用户",
+        "新增使用者",
+        "账号开通",
+        "帳號開通"
+      ],
+      "minimum_evidence": [
+        "access_request_form",
+        "approval_record",
+        "provisioning_log_or_screenshot"
+      ],
+      "conclusion_guidance": {
+        "DIS": "Any sampled account created without prior approval.",
+        "DSI": "Design exists, but implementation sample cannot be supported."
+      }
+    },
+    "MAC1.3": {
+      "sheet_name": "MAC1.3",
+      "sheet_name_aliases": [],
+      "writer": {
+        "client_name_cell": "B5",
+        "finding_cell": "B30"
+      },
+      "document_type": "leaver_process",
+      "keywords": [
+        "terminated user",
+        "offboarding",
+        "leaver",
+        "access removal",
+        "disable account",
+        "离职",
+        "離職",
+        "账号停用",
+        "帳號停用"
+      ],
+      "minimum_evidence": [
+        "hr_termination_listing",
+        "deprovisioning_log_or_report"
+      ],
+      "conclusion_guidance": {
+        "DIS": "Termination accounts not disabled in a timely manner."
+      }
+    },
+    "MAC1.4": {
+      "sheet_name": "MAC1.4",
+      "sheet_name_aliases": [],
+      "writer": {
+        "client_name_cell": "B5",
+        "finding_cell": "B30"
+      },
+      "document_type": "periodic_access_review",
+      "keywords": [
+        "periodic access review",
+        "user recertification",
+        "super user review",
+        "权限审阅",
+        "權限審閱",
+        "账号审阅",
+        "帳號審閱"
+      ],
+      "minimum_evidence": [
+        "review_listing",
+        "review_signoff",
+        "follow_up_action_evidence"
+      ],
+      "conclusion_guidance": {
+        "DSI": "Review design exists but no evidence of completed cycle.",
+        "DIS": "No periodic review evidence provided."
+      }
+    },
+    "MAC2": {
+      "sheet_name": "MAC2",
+      "sheet_name_aliases": [],
+      "writer": {
+        "client_name_cell": "B5",
+        "finding_cell": "B30"
+      },
+      "document_type": "privileged_access_management",
+      "keywords": [
+        "privileged",
+        "super user",
+        "admin account",
+        "高权限",
+        "高權限",
+        "特权账号",
+        "特權帳號"
+      ],
+      "minimum_evidence": [
+        "privileged_account_listing",
+        "privileged_activity_review"
+      ],
+      "conclusion_guidance": {
+        "DIS": "Privileged usage not monitored or unsupported by logs."
+      }
+    },
+    "DAC1.1": {
+      "sheet_name": "DAC1.1 ",
+      "sheet_name_aliases": [
+        "DAC1.1"
+      ],
+      "writer": {
+        "client_name_cell": "B5",
+        "finding_cell": "B30"
+      },
+      "document_type": "authentication_control",
+      "keywords": [
+        "password policy",
+        "mfa",
+        "multi-factor",
+        "authentication",
+        "密码策略",
+        "密碼策略",
+        "多因素",
+        "多因子",
+        "身份验证",
+        "身分驗證"
+      ],
+      "minimum_evidence": [
+        "password_or_auth_policy",
+        "system_setting_screenshot"
+      ],
+      "conclusion_guidance": {
+        "DS": "Authentication standards are documented and configured."
+      }
+    },
+    "DBC1.1": {
+      "sheet_name": "DBC1.1",
+      "sheet_name_aliases": [],
+      "writer": {
+        "client_name_cell": "B5",
+        "finding_cell": "B30"
+      },
+      "document_type": "backup_and_recovery",
+      "keywords": [
+        "backup",
+        "restore",
+        "recovery",
+        "retention",
+        "备份",
+        "備份",
+        "恢复",
+        "復原",
+        "灾备",
+        "災備"
+      ],
+      "minimum_evidence": [
+        "backup_configuration",
+        "backup_job_result",
+        "restore_test_or_recovery_evidence"
+      ],
+      "conclusion_guidance": {
+        "DSI": "Backup configured but restore testing evidence missing.",
+        "DIS": "No reliable backup completion evidence."
+      }
+    },
+    "PCC1.1": {
+      "sheet_name": "PCC1.1",
+      "sheet_name_aliases": [],
+      "writer": {
+        "client_name_cell": "B5",
+        "finding_cell": "B30"
+      },
+      "document_type": "endpoint_security",
+      "keywords": [
+        "antivirus",
+        "endpoint protection",
+        "malware",
+        "patch",
+        "vulnerability",
+        "防病毒",
+        "防毒",
+        "漏洞",
+        "補丁",
+        "修補"
+      ],
+      "minimum_evidence": [
+        "endpoint_policy_or_config",
+        "deployment_or_compliance_report"
+      ],
+      "conclusion_guidance": {
+        "DIS": "Endpoint controls not deployed or materially non-compliant."
+      }
+    }
+  },
+  "prompt_hints": {
+    "style": [
+      "Use concise, evidence-based language.",
+      "Do not invent facts not supported by provided evidence.",
+      "If source evidence is Chinese, summarize in English and mention that source is Chinese."
+    ],
+    "finding_template": "[Evidence] [Testing result] [Exception if any] [Conclusion code]"
+  }
+}
